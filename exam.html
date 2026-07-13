@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam - Online Exam</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .exam-wrapper {
+            display: flex;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+        }
+        
+        .main-exam {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .sidebar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .subject-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .subject-nav h3 {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2C3E50;
+            font-weight: 600;
+        }
+        
+        .subject-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .subject-tab {
+            padding: 12px 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid #E0E5EC;
+            background: white;
+            color: #2C3E50;
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .subject-tab:hover {
+            transform: translateX(5px);
+            border-color: #6C63FF;
+        }
+        
+        .subject-tab.active {
+            background: linear-gradient(135deg, #6C63FF, #764ba2);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+        }
+        
+        .subject-tab:nth-child(2).active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+        
+        .subject-tab:nth-child(3).active {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+        
+        .subject-tab.completed::after {
+            content: ' ✅';
+            position: absolute;
+            right: 10px;
+        }
+        
+        .question-palette {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .question-palette h3 {
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2C3E50;
+            font-weight: 600;
+        }
+        
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+        
+        .palette-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            border: 2px solid #E0E5EC;
+            background: white;
+            color: #2C3E50;
+            transition: all 0.3s ease;
+        }
+        
+        .palette-number:hover {
+            border-color: #6C63FF;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(108, 99, 255, 0.2);
+        }
+        
+        .palette-number.current {
+            background: linear-gradient(135deg, #6C63FF, #764ba2);
+            color: white;
+            border-color: transparent;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .palette-number.answered {
+            background: #4ECDC4;
+            color: white;
+            border-color: transparent;
+            position: relative;
+        }
+        
+        .palette-number.answered::after {
+            content: '✓';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            font-size: 10px;
+            background: white;
+            color: #4ECDC4;
+            border-radius: 50%;
+            width: 15px;
+            height: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(108, 99, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(108, 99, 255, 0); }
+        }
+        
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 11px;
+            justify-content: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+        
+        .legend-dot.current { background: linear-gradient(135deg, #6C63FF, #764ba2); }
+        .legend-dot.answered { background: #4ECDC4; }
+        .legend-dot.not-answered { background: white; border: 2px solid #E0E5EC; }
+        
+        .submit-all-container {
+            margin-top: auto;
+        }
+        
+        .submit-all-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #FF6B6B, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .submit-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Custom Confirmation Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            animation: modalPop 0.3s ease-out;
+        }
+        
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2C3E50;
+            margin-bottom: 10px;
+        }
+        
+        .modal-message {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn-cancel {
+            background: #E0E5EC;
+            color: #2C3E50;
+        }
+        
+        .modal-btn-cancel:hover {
+            background: #D0D5DC;
+        }
+        
+        .modal-btn-confirm {
+            background: linear-gradient(135deg, #FF6B6B, #ee5a24);
+            color: white;
+        }
+        
+        .modal-btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        @media (max-width: 900px) {
+            .exam-wrapper {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                flex-direction: column;
+            }
+            .subject-tabs {
+                flex-direction: row;
+            }
+            .subject-tab {
+                flex: 1;
+                font-size: 11px;
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+   
+    <div class="modal-overlay" id="submitModal">
+        <div class="modal-box">
+            <div class="modal-icon">⚠️</div>
+            <div class="modal-title">Submit All Exams?</div>
+            <div class="modal-message">
+                You are about to submit all three subjects.<br>
+                <strong>This action cannot be undone!</strong><br><br>
+                <span id="unansweredWarning" style="color: #E74C3C;"></span>
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeSubmitModal()">❌ Cancel</button>
+                <button class="modal-btn modal-btn-confirm" onclick="confirmSubmit()">✅ Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="exam-wrapper">
+        
+        <div class="sidebar">
+            
+            <div class="subject-nav">
+                <h3>📚 Subjects</h3>
+                <div class="subject-tabs">
+                    <div class="subject-tab active" onclick="switchSubject('dbms')" id="tab-dbms">
+                        🗄️ DBMS
+                    </div>
+                    <div class="subject-tab" onclick="switchSubject('python')" id="tab-python">
+                        🐍 Python
+                    </div>
+                    <div class="subject-tab" onclick="switchSubject('java')" id="tab-java">
+                        ☕ Java
+                    </div>
+                </div>
+            </div>
+            
+          
+            <div class="question-palette">
+                <h3>📝 Questions (1-15)</h3>
+                <div class="palette-grid" id="paletteGrid">
+                    
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-dot current"></div> Current
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot answered"></div> Answered
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot not-answered"></div> Not Answered
+                    </div>
+                </div>
+            </div>
+            
+           
+            <div class="submit-all-container">
+                <button class="submit-all-btn" onclick="showSubmitConfirmation()">
+                    📤 SUBMIT ALL EXAMS
+                </button>
+            </div>
+        </div>
+        
+        
+        <div class="main-exam">
+            <div class="timer">⏱️ Time Remaining: <span id="timer">02:00:00</span></div>
+            <h2 id="subjectTitle" style="font-size: 22px; margin-bottom: 20px;"></h2>
+            
+            <div id="questionContainer">
+                <p class="question" id="questionText"></p>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            
+            <div class="button-group">
+                <button id="prevBtn" onclick="previousQuestion()" class="prev-btn">⬅️ Previous</button>
+                <button id="nextBtn" onclick="nextQuestion()" class="next-btn">Next ➡️</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+</html>

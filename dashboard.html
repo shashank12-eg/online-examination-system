@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Online Quiz System</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container {
+            max-width: 700px;
+        }
+        .welcome-text {
+            font-size: 24px;
+            color: #2C3E50;
+            margin-bottom: 5px;
+            animation: fadeIn 0.8s ease-out;
+            text-align: center;
+        }
+        .welcome-text span {
+            background: linear-gradient(135deg, #6C63FF, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .subject-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+            animation: fadeIn 1s ease-out;
+        }
+        .subject-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+        .subject-card:nth-child(1) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .subject-card:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        .subject-card:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        .subject-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .subject-card:active {
+            transform: translateY(-5px) scale(1.02);
+        }
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+        .subject-card:hover::before {
+            transform: scale(1.3);
+        }
+        .subject-card h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        .subject-card p {
+            font-size: 12px;
+            opacity: 0.9;
+            color: white;
+            margin-top: 5px;
+            position: relative;
+            z-index: 1;
+        }
+        .subject-card:nth-child(1) { animation: cardEntry 0.6s ease-out 0.1s both; }
+        .subject-card:nth-child(2) { animation: cardEntry 0.6s ease-out 0.3s both; }
+        .subject-card:nth-child(3) { animation: cardEntry 0.6s ease-out 0.5s both; }
+        @keyframes cardEntry {
+            from { opacity: 0; transform: scale(0.8) rotateY(20deg); }
+            to { opacity: 1; transform: scale(1) rotateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .exam-completed-msg {
+            text-align: center;
+            padding: 15px;
+            background: #FFF3CD;
+            border-radius: 10px;
+            color: #856404;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        /* Updated header style to match new system name */
+        .quiz-header {
+            background: linear-gradient(135deg, #6C63FF, #FF6B6B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 28px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Removed "Online Examination System" text and replaced with "Online Quiz System" header -->
+        <div class="quiz-header">🎯 Online Quiz System</div>
+        
+        <div class="welcome-text">Welcome, <span id="userName"></span>!</div>
+        <p class="subtitle">Select a subject to start the quiz:</p>
+        
+        <div class="subject-container">
+            <div class="subject-card" onclick="startExam('dbms')">
+                <h3>DBMS</h3>
+                <p>Database Management</p>
+            </div>
+            <div class="subject-card" onclick="startExam('python')">
+                <h3>Python</h3>
+                <p>Python Programming</p>
+            </div>
+            <div class="subject-card" onclick="startExam('java')">
+                <h3>Java</h3>
+                <p>Java Programming</p>
+            </div>
+        </div>
+        
+        <div id="completedMessage"></div>
+    </div>
+
+    <script>
+        const userName = localStorage.getItem('userName');
+        const userId = localStorage.getItem('userId');
+        
+        if(!userName || !userId) {
+            window.location.href = 'login.html';
+        }
+        
+        document.getElementById('userName').textContent = userName;
+        
+        // Check if quiz is already completed
+        if(localStorage.getItem('examCompleted') === 'true') {
+            document.getElementById('completedMessage').innerHTML = `
+                <div class="exam-completed-msg">
+                    You have already completed your quiz.<br>
+                    <a href="result.html" style="color: #856404; font-weight: 700; text-decoration: underline;">Click here to view your results</a>
+                </div>
+            `;
+            
+            document.querySelectorAll('.subject-card').forEach(card => {
+                card.style.pointerEvents = 'none';
+                card.style.opacity = '0.6';
+                card.style.cursor = 'not-allowed';
+            });
+        }
+        
+        function startExam(subject) {
+            if(localStorage.getItem('examCompleted') === 'true') {
+                alert('You have already completed your quiz! You cannot retake it.');
+                return;
+            }
+            
+            // Reset any previous quiz state to ensure a fresh start for the new subject
+            localStorage.setItem('examInProgress', 'true');
+            localStorage.setItem('selectedSubject', subject);
+            
+            // Clear previous answers for all subjects to avoid conflicts
+            ['dbms', 'python', 'java'].forEach(s => {
+                localStorage.removeItem(`answers_${s}`);
+            });
+            localStorage.removeItem('finalExamResult');
+            localStorage.removeItem('examResult');
+            
+            // Navigate to the quiz page
+            window.location.href = 'exam.html';
+        }
+    </script>
+</body>
+</html>
